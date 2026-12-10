@@ -34,7 +34,10 @@ any legal recourse including lawsuits and arbitration. Use at your own perile.
 7) By using this code, you waive your right to a civil lawsuit and must agree to arbitration by the creators (SitStayCreate LLC).*/"""
     return license_string
 
-def format_constructor():
+def format_domain_constructor():
+    return "export function Domains(){\n}"
+
+def format_TLD_constructor():
     return "export function TLDs(){\n}"
 
 def open_json_file():
@@ -42,20 +45,55 @@ def open_json_file():
     with open("WhiteList.json", "r", encoding="utf-8") as file:
         return json.load(file)
 
-def format_white_list():
+def format_domain_white_list():
     json_white_list = open_json_file()
+    domain_white_list = json_white_list["Domains"]
     json_dict = {}
     for letter in string.ascii_lowercase:
-        json_dict[letter] = json_white_list[letter]
+        json_dict[letter] = domain_white_list[letter]
+    
+    return json_dict
+
+def format_TLD_white_list():
+    json_white_list = open_json_file()
+    TLD_white_list = json_white_list["TLDs"]
+    json_dict = {}
+    for letter in string.ascii_lowercase:
+        json_dict[letter] = TLD_white_list[letter]
 
     return json_dict
 
-def build():
-    json_dict = format_white_list()
+def write_domain_file():
+    json_dict = format_domain_white_list()
+    with open("Domains.js", "w", encoding="utf-8") as file:
+        file.write(format_license())
+        file.write("\r")
+        file.write(format_domain_constructor())
+        file.write("\r\r")
+        for letter in string.ascii_lowercase:
+            count = 0
+            records = json_dict[letter]
+            for record in records:
+                # if it's the first record
+                if record == records[0]:
+                    file.write("Domains.prototype.get" + letter + "Domains = function() {\n")
+                    file.write("    return [")
+                # if it's the last record
+                if record == records[-1]:
+                    file.write('"' + record + '"')
+                    file.write("];\n};\n\n")
+                else:
+                    file.write('"' + record + '"' + ",")
+                    if count % 10 == 9:
+                        file.write("\n        ")
+                count += 1
+
+def write_TLDs_file():
+    json_dict = format_TLD_white_list()
     with open("TLDs.js", "w", encoding="utf-8") as file:
         file.write(format_license())
         file.write("\r")
-        file.write(format_constructor())
+        file.write(format_TLD_constructor())
         file.write("\r\r")
         for letter in string.ascii_lowercase:
             count = 0
@@ -74,5 +112,10 @@ def build():
                     if count % 10 == 9:
                         file.write("\n        ")
                 count += 1
+
+def build():
+    write_domain_file()
+    write_TLDs_file()
+    
 
 build()
