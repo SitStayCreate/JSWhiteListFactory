@@ -37,6 +37,9 @@ any legal recourse including lawsuits and arbitration. Use at your own perile.
 def format_domain_constructor():
     return "export function Domains(){\n}"
 
+def format_pairs_constructor():
+    return "export function Pairs(){\n}"
+
 def format_TLD_constructor():
     return "export function TLDs(){\n}"
 
@@ -51,6 +54,15 @@ def format_domain_white_list():
     json_dict = {}
     for letter in string.ascii_lowercase:
         json_dict[letter] = domain_white_list[letter]
+    
+    return json_dict
+
+def format_pairs_white_list():
+    json_white_list = open_json_file()
+    pairs_white_list = json_white_list["Pairs"]
+    json_dict = {}
+    for letter in string.ascii_lowercase:
+        json_dict[letter] = pairs_white_list[letter]
     
     return json_dict
 
@@ -88,6 +100,31 @@ def write_domain_file():
                         file.write("\n        ")
                 count += 1
 
+def write_pairs_file():
+    json_dict = format_pairs_white_list()
+    with open("Pairs.js", "w", encoding="utf-8") as file:
+        file.write(format_license())
+        file.write("\r")
+        file.write(format_pairs_constructor())
+        file.write("\r\r")
+        for letter in string.ascii_lowercase:
+            count = 0
+            records = json_dict[letter]
+            for record in records:
+                # if it's the first record
+                if record == records[0]:
+                    file.write("Pairs.prototype.get" + letter + "Pairs = function() {\n")
+                    file.write("    return [")
+                # if it's the last record
+                if record == records[-1]:
+                    file.write('"' + record + '"')
+                    file.write("];\n};\n\n")
+                else:
+                    file.write('"' + record + '"' + ",")
+                    if count % 10 == 9:
+                        file.write("\n        ")
+                count += 1
+
 def write_TLDs_file():
     json_dict = format_TLD_white_list()
     with open("TLDs.js", "w", encoding="utf-8") as file:
@@ -114,6 +151,7 @@ def write_TLDs_file():
                 count += 1
 
 def build():
+    write_pairs_file()
     write_domain_file()
     write_TLDs_file()
     
