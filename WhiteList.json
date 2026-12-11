@@ -6,7 +6,7 @@
             "e" : ["0"],
             "f" : ["0"],
             "g" : ["gmail.com"],
-            "h" : ["hotmail.com", "hotmail.co.uk", "hotmail.fr"],
+            "h" : ["hotmail.*"],
             "i" : ["icloud.com"],
             "j" : ["0"],
             "k" : ["0"],
