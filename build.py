@@ -34,37 +34,37 @@ any legal recourse including lawsuits and arbitration. Use at your own perile.
 7) By using this code, you waive your right to a civil lawsuit and must agree to arbitration by the creators (SitStayCreate LLC).*/"""
 
 def format_pairs_constructor():
-    return "export function BlackListPairs(){\n}"
+    return "export function WhiteListPairs(){\n}"
 
-def format_users_constructor():
-    return "export function BlackListUsers(){\n}"
+def format_TLD_constructor():
+    return "export function WhiteListTLDs(){\n}"
 
 def open_json_file():
     # Open WhiteList.json and return as JSON
-    with open("BlackList.json", "r", encoding="utf-8") as file:
+    with open("WhiteList.json", "r", encoding="utf-8") as file:
         return json.load(file)
 
-def format_pairs_black_list():
-    json_black_list = open_json_file()
-    pairs_black_list = json_black_list["Pairs"]
+def format_pairs_white_list():
+    json_white_list = open_json_file()
+    pairs_white_list = json_white_list["Pairs"]
     json_dict = {}
     for letter in string.ascii_lowercase:
-        json_dict[letter] = pairs_black_list[letter]
+        json_dict[letter] = pairs_white_list[letter]
     
     return json_dict
 
-def format_users_black_list():
-    json_black_list = open_json_file()
-    users_black_list = json_black_list["Users"]
+def format_TLD_white_list():
+    json_white_list = open_json_file()
+    TLD_white_list = json_white_list["TLDs"]
     json_dict = {}
     for letter in string.ascii_lowercase:
-        json_dict[letter] = users_black_list[letter]
+        json_dict[letter] = TLD_white_list[letter]
 
     return json_dict
 
 def write_pairs_file():
-    json_dict = format_pairs_black_list()
-    with open("BlackListPairs.js", "w", encoding="utf-8") as file:
+    json_dict = format_pairs_white_list()
+    with open("WhiteListPairs.js", "w", encoding="utf-8") as file:
         file.write(format_license())
         file.write("\r")
         file.write(format_pairs_constructor())
@@ -75,7 +75,7 @@ def write_pairs_file():
             for record in records:
                 # if it's the first record
                 if record == records[0]:
-                    file.write("BlackListPairs.prototype.get" + letter + "Pairs = function() {\n")
+                    file.write("WhiteListPairs.prototype.get" + letter + "Pairs = function() {\n")
                     file.write("    return [")
                 # if it's the last record
                 if record == records[-1]:
@@ -87,12 +87,12 @@ def write_pairs_file():
                         file.write("\n        ")
                 count += 1
 
-def write_users_file():
-    json_dict = format_users_black_list()
-    with open("BlackListUsers.js", "w", encoding="utf-8") as file:
+def write_TLDs_file():
+    json_dict = format_TLD_white_list()
+    with open("WhiteListTLDs.js", "w", encoding="utf-8") as file:
         file.write(format_license())
         file.write("\r")
-        file.write(format_users_constructor())
+        file.write(format_TLD_constructor())
         file.write("\r\r")
         for letter in string.ascii_lowercase:
             count = 0
@@ -100,7 +100,7 @@ def write_users_file():
             for record in records:
                 # if it's the first record
                 if record == records[0]:
-                    file.write("BlackListUsers.prototype.get" + letter + "Users = function() {\n")
+                    file.write("WhiteListTLDs.prototype.get" + letter + "TLDs = function() {\n")
                     file.write("    return [")
                 # if it's the last record
                 if record == records[-1]:
@@ -114,7 +114,7 @@ def write_users_file():
 
 def build():
     write_pairs_file()
-    write_users_file()
+    write_TLDs_file()
     
 
 build()
